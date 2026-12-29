@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Design Tokens — Kritika Portfolio (Phase 1)
+   Sarvam AI-inspired terracotta/indigo editorial minimalism + glass surfaces
+   ========================================================================== */
+
+:root {
+  /* Layer stacking architecture (future nav/content sits safely above bg & leaves) */
+  --z-bg-base: 0;
+  --z-leaves: 6;
+  --z-content: 10;
+  --z-nav: 100;
+
+  /* Background overscan protects parallax movement from exposing blank edges */
+  --bg-overscan: 12px;
+
+  /* Shared transition timings (mirrored in src/config/animation.ts) */
+  --transition-duration: 2800ms;
+  --transition-easing: cubic-bezier(0.45, 0, 0.25, 1);
+
+  /* Responsive floating navigation dock geometry */
+  --dock-height-mobile: 56px;
+  --dock-height-desktop: 60px;
+  --dock-blur: 8px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --bg-overscan: 22px;
+    --dock-blur: 12px;
+  }
+}
+
+/* Daylight — Warm ivory glass, terracotta & slate-indigo accents */
+:root,
+html[data-theme='day'] {
+  color-scheme: light;
+
+  --bg-fallback: #f5e5d8;
+  --accent-primary: #d96b38;
+  --accent-secondary: #4c63b6;
+
+  --surface-glass: rgba(250, 244, 236, 0.72);
+  --surface-glass-hover: rgba(255, 250, 244, 0.88);
+  --surface-border: rgba(120, 88, 68, 0.20);
+  --surface-shadow:
+    0 10px 30px rgba(48, 36, 56, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  --text-primary: #1f1d24;
+  --text-secondary: #4d4756;
+  --icon-celestial: #c85a2b;
+  --focus-ring: #4c63b6;
+
+  /* Soft atmospheric light-wash gradients (element opacity animated to ~0.12 peak) */
+  --light-wash-dawn: radial-gradient(
+    ellipse 110% 90% at 64% 58%,
+    rgba(255, 224, 178, 0.96) 0%,
+    rgba(246, 188, 146, 0.56) 42%,
+    rgba(241, 186, 152, 0) 80%
+  );
+  --light-wash-dusk: radial-gradient(
+    ellipse 110% 90% at 64% 58%,
+    rgba(168, 138, 206, 0.92) 0%,
+    rgba(72, 86, 156, 0.58) 44%,
+    rgba(30, 36, 68, 0) 82%
+  );
+
+  /* Neutral subtle edge vignette — avoids abrupt non-interpolatable gradient snaps */
+  --scrim-gradient: linear-gradient(
+    to bottom,
+    rgba(28, 24, 42, 0.06) 0%,
+    rgba(28, 24, 42, 0) 24%,
+    rgba(28, 24, 42, 0) 76%,
+    rgba(24, 20, 36, 0.14) 100%
+  );
+
+  /* Daylight painterly falling-leaf palette (adapted to sunlit autumn foliage) */
+  --leaf-1-fill: #ee7944;
+  --leaf-1-shade: #c95b2e;
+  --leaf-1-vein: #9e401c;
+
+  --leaf-2-fill: #a5460f;
+  --leaf-2-shade: #7e340b;
+  --leaf-2-vein: #5d2407;
+
+  --leaf-3-fill: #d4508e;
+  --leaf-3-shade: #ae3e73;
+  --leaf-3-vein: #852c56;
+
+  --leaf-4-fill: #dda15e;
+  --leaf-4-shade: #bc8142;
+  --leaf-4-vein: #8e5f2d;
+
+  --leaf-5-fill: #9e89ba;
+  --leaf-5-shade: #7c6899;
+  --leaf-5-vein: #5e4d78;
+
+  /* Floating navigation dock — Daylight warm ivory frosted glass */
+  --dock-bg: rgba(250, 248, 243, 0.44);
+  --dock-bg-fallback: rgba(250, 248, 243, 0.88);
+  --dock-border: rgba(255, 255, 255, 0.66);
+  --dock-shadow:
+    0 10px 30px rgba(42, 34, 52, 0.14),
+    0 2px 8px rgba(42, 34, 52, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(168, 138, 120, 0.14);
+  --dock-icon: #2d2c3f;
+  --dock-icon-hover: #1d1c2e;
+  --dock-icon-active: #3333cc;
+  --dock-sun: #bc4b1e;
+  --dock-moon: #f0d9a8;
+  --dock-divider: rgba(45, 44, 63, 0.22);
+  --dock-active-bg: rgba(255, 253, 249, 0.78);
+  --dock-active-border: rgba(255, 255, 255, 0.92);
+  --dock-active-shadow:
+    0 4px 12px rgba(51, 51, 204, 0.14),
+    0 1px 3px rgba(32, 28, 48, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  --dock-hover-bg: rgba(255, 253, 249, 0.36);
+  --dock-tooltip-bg: rgba(34, 32, 48, 0.90);
+  --dock-tooltip-text: #faf8f3;
+  --dock-tooltip-border: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 767px) {
+  :root,
+  html[data-theme='day'] {
+    --dock-bg: rgba(250, 248, 243, 0.56);
+    --dock-divider: rgba(45, 44, 63, 0.26);
+  }
+}
+
+/* Nighttime — Midnight-indigo glass & crescent gold accents */
+html[data-theme='night'] {
+  color-scheme: dark;
+
+  --bg-fallback: #1b213d;
+  --accent-primary: #e8c58c;
+  --accent-secondary: #9fb2f2;
+
+  --surface-glass: rgba(28, 34, 62, 0.64);
+  --surface-glass-hover: rgba(40, 48, 86, 0.80);
+  --surface-border: rgba(193, 204, 245, 0.22);
+  --surface-shadow:
+    0 12px 34px rgba(8, 10, 24, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --text-primary: #f4f3f8;
+  --text-secondary: #c2c7de;
+  --icon-celestial: #f0d399;
+  --focus-ring: #9fb2f2;
+
+  /* Nighttime painterly falling-leaf palette (moonlit copper, periwinkle, lavender, rose) */
+  --leaf-1-fill: #c47752;
+  --leaf-1-shade: #97563b;
+  --leaf-1-vein: #6f3d2a;
+
+  --leaf-2-fill: #6e7bb8;
+  --leaf-2-shade: #505c94;
+  --leaf-2-vein: #3b4473;
+
+  --leaf-3-fill: #a497d8;
+  --leaf-3-shade: #7d70ad;
+  --leaf-3-vein: #5b5086;
+
+  --leaf-4-fill: #b85d88;
+  --leaf-4-shade: #8c4266;
+  --leaf-4-vein: #662e4a;
+
+  --leaf-5-fill: #9e6e78;
+  --leaf-5-shade: #754d57;
+  --leaf-5-vein: #54363e;
+
+  /* Floating navigation dock — Nighttime midnight-indigo frosted glass */
+  --dock-bg: rgba(17, 19, 41, 0.46);
+  --dock-bg-fallback: rgba(17, 19, 41, 0.88);
+  --dock-border: rgba(206, 200, 244, 0.28);
+  --dock-shadow:
+    0 14px 36px rgba(6, 8, 22, 0.44),
+    0 2px 10px rgba(6, 8, 22, 0.26),
+    inset 0 1px 0 rgba(220, 214, 252, 0.26),
+    inset 0 -1px 0 rgba(8, 10, 28, 0.35);
+  --dock-icon: #ece9f6;
+  --dock-icon-hover: #ffffff;
+  --dock-icon-active: #c4b8f4;
+  --dock-sun: #bc4b1e;
+  --dock-moon: #f0d9a8;
+  --dock-divider: rgba(224, 220, 248, 0.26);
+  --dock-active-bg: rgba(152, 144, 218, 0.30);
+  --dock-active-border: rgba(218, 212, 252, 0.44);
+  --dock-active-shadow:
+    0 4px 14px rgba(8, 10, 26, 0.38),
+    inset 0 1px 1.5px rgba(242, 238, 255, 0.38);
+  --dock-hover-bg: rgba(196, 188, 240, 0.14);
+  --dock-tooltip-bg: rgba(244, 242, 250, 0.94);
+  --dock-tooltip-text: #161830;
+  --dock-tooltip-border: rgba(164, 151, 216, 0.36);
+}
+
+@media (max-width: 767px) {
+  html[data-theme='night'] {
+    --dock-bg: rgba(17, 19, 41, 0.54);
+  }
+}

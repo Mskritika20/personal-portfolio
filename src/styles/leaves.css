@@ -1,0 +1,262 @@
+/* ==========================================================================
+   Phase 2 — Realistic Ambient Falling Leaves
+   Layered above background/celestial scene, strictly below content & controls.
+   GPU-composited transform & opacity only; zero expensive animated filters.
+   ========================================================================== */
+
+.leaf-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: var(--z-leaves);
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.leaf-stage--paused .leaf__fall,
+.leaf-stage--paused .leaf__sway {
+  animation-play-state: paused !important;
+}
+
+.leaf-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.leaf-layer--distant {
+  z-index: 1;
+}
+
+.leaf-layer--foreground {
+  z-index: 2;
+}
+
+/* Mobile renders strictly 4 leaves (2 distant + 2 foreground) without DOM churn */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .leaf--desktop-only {
+    display: none;
+  }
+}
+
+/* Outer interactive wind wrapper (JS translate3d only during gusts/proximity) */
+.leaf__wind {
+  position: absolute;
+  width: var(--leaf-size, 20px);
+  height: var(--leaf-size, 20px);
+  left: var(--origin-x, 15%);
+  top: var(--origin-y, -4%);
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0px, 0px, 0px);
+}
+
+/* Middle curved descent trajectory (continuous, never reset on theme switch) */
+.leaf__fall {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: leaf-fall;
+  animation-duration: var(--fall-duration, 16s);
+  animation-delay: var(--fall-delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Inner air-current flutter, gentle sway & organic 3D tumbling */
+.leaf__sway {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation-duration: var(--sway-duration, 5.5s);
+  animation-delay: var(--sway-delay, 0s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.leaf__sway--a {
+  animation-name: leaf-sway-a;
+}
+
+.leaf__sway--b {
+  animation-name: leaf-sway-b;
+}
+
+.leaf__sway--c {
+  animation-name: leaf-sway-c;
+}
+
+.leaf__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Synchronized palette crossfade matching the 400–2250ms landscape transition
+   while leaving leaf positions and animations completely uninterrupted. */
+.leaf__blade {
+  fill: var(--leaf-fill);
+  transition: fill 1850ms var(--transition-easing) 400ms;
+}
+
+.leaf__shade {
+  fill: var(--leaf-shade);
+  opacity: 0.42;
+  transition: fill 1850ms var(--transition-easing) 400ms;
+}
+
+.leaf__vein {
+  stroke: var(--leaf-vein);
+  opacity: 0.68;
+  transition: stroke 1850ms var(--transition-easing) 400ms;
+}
+
+/* Painterly depth treatment */
+.leaf--distant .leaf__blade {
+  opacity: 0.88;
+}
+
+.leaf--distant .leaf__vein {
+  opacity: 0.42;
+}
+
+/* Bind 5 artistic leaf tones to active day/night CSS custom properties */
+[data-leaf-tone='1'] {
+  --leaf-fill: var(--leaf-1-fill);
+  --leaf-shade: var(--leaf-1-shade);
+  --leaf-vein: var(--leaf-1-vein);
+}
+
+[data-leaf-tone='2'] {
+  --leaf-fill: var(--leaf-2-fill);
+  --leaf-shade: var(--leaf-2-shade);
+  --leaf-vein: var(--leaf-2-vein);
+}
+
+[data-leaf-tone='3'] {
+  --leaf-fill: var(--leaf-3-fill);
+  --leaf-shade: var(--leaf-3-shade);
+  --leaf-vein: var(--leaf-3-vein);
+}
+
+[data-leaf-tone='4'] {
+  --leaf-fill: var(--leaf-4-fill);
+  --leaf-shade: var(--leaf-4-shade);
+  --leaf-vein: var(--leaf-4-vein);
+}
+
+[data-leaf-tone='5'] {
+  --leaf-fill: var(--leaf-5-fill);
+  --leaf-shade: var(--leaf-5-shade);
+  --leaf-vein: var(--leaf-5-vein);
+}
+
+/* Curved descent path with gentle detachment fade-in and horizon fade-out */
+@keyframes leaf-fall {
+  0% {
+    transform: translate3d(0px, 0vh, 0px) rotate(var(--start-rot, 0deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--leaf-opacity, 0.78);
+  }
+  38% {
+    transform: translate3d(
+        calc(var(--drift-mid-x, 10vw) * 0.65),
+        calc(var(--fall-distance-y, 100vh) * 0.36),
+        0px
+      )
+      rotate(calc(var(--start-rot, 0deg) + var(--spin-mid, 120deg) * 0.55));
+  }
+  68% {
+    transform: translate3d(
+        var(--drift-mid-x, 10vw),
+        calc(var(--fall-distance-y, 100vh) * 0.68),
+        0px
+      )
+      rotate(calc(var(--start-rot, 0deg) + var(--spin-mid, 120deg)));
+    opacity: var(--leaf-opacity, 0.78);
+  }
+  89% {
+    opacity: calc(var(--leaf-opacity, 0.78) * 0.45);
+  }
+  100% {
+    transform: translate3d(
+        var(--drift-end-x, 18vw),
+        var(--fall-distance-y, 100vh),
+        0px
+      )
+      rotate(calc(var(--start-rot, 0deg) + var(--spin-end, 240deg)));
+    opacity: 0;
+  }
+}
+
+/* Three non-synchronized 3D tumbling / air-current flutter signatures */
+@keyframes leaf-sway-a {
+  0% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(-8deg) rotateX(0deg)
+      rotateY(0deg);
+  }
+  30% {
+    transform: perspective(420px) translate3d(var(--sway-amp, 24px), -8px, 0px)
+      rotateZ(22deg) rotateX(34deg) rotateY(20deg);
+  }
+  62% {
+    transform: perspective(420px) translate3d(calc(var(--sway-amp, 24px) * -0.78), 5px, 0px)
+      rotateZ(-20deg) rotateX(-26deg) rotateY(-32deg);
+  }
+  100% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(-8deg) rotateX(0deg)
+      rotateY(0deg);
+  }
+}
+
+@keyframes leaf-sway-b {
+  0% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(12deg) rotateX(10deg)
+      rotateY(-12deg);
+  }
+  38% {
+    transform: perspective(420px) translate3d(calc(var(--sway-amp, 24px) * -0.9), -6px, 0px)
+      rotateZ(-24deg) rotateX(-38deg) rotateY(28deg);
+  }
+  72% {
+    transform: perspective(420px) translate3d(calc(var(--sway-amp, 24px) * 0.7), 6px, 0px)
+      rotateZ(18deg) rotateX(22deg) rotateY(-24deg);
+  }
+  100% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(12deg) rotateX(10deg)
+      rotateY(-12deg);
+  }
+}
+
+@keyframes leaf-sway-c {
+  0% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(-14deg) rotateX(0deg)
+      rotateY(14deg);
+  }
+  26% {
+    transform: perspective(420px) translate3d(calc(var(--sway-amp, 24px) * 0.55), 4px, 0px)
+      rotateZ(8deg) rotateX(26deg) rotateY(-18deg);
+  }
+  58% {
+    transform: perspective(420px) translate3d(calc(var(--sway-amp, 24px) * -0.85), -10px, 0px)
+      rotateZ(-28deg) rotateX(44deg) rotateY(32deg);
+  }
+  100% {
+    transform: perspective(420px) translate3d(0px, 0px, 0px) rotateZ(-14deg) rotateX(0deg)
+      rotateY(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf-stage {
+    display: none !important;
+  }
+}

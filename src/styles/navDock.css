@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Phase 3 — Responsive Translucent Floating Navigation Dock
+   Inspired by references/header.png:
+   - Mobile (< 768px): fixed bottom-center respecting safe-area insets.
+   - Desktop (>= 768px): fixed top-center.
+   - Single backdrop-filter layer on capsule (no nested blur stacks).
+   ========================================================================== */
+
+.nav-dock-shell {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 12px));
+  transform: translateX(-50%);
+  z-index: var(--z-nav);
+  max-width: calc(100vw - 16px);
+  pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+  .nav-dock-shell {
+    top: 22px;
+    bottom: auto;
+  }
+}
+
+.nav-dock {
+  --item-size: 44px;
+  --item-gap: 2px;
+  --indicator-x: 0px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--dock-border);
+  background-color: var(--dock-bg-fallback);
+  box-shadow: var(--dock-shadow);
+  transition:
+    background-color 1850ms var(--transition-easing) 350ms,
+    border-color 1850ms var(--transition-easing) 350ms,
+    box-shadow 1850ms var(--transition-easing) 350ms;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-dock {
+    background-color: var(--dock-bg);
+    backdrop-filter: blur(var(--dock-blur)) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--dock-blur)) saturate(145%);
+  }
+}
+
+@media (min-width: 380px) {
+  .nav-dock {
+    --item-gap: 4px;
+    padding: 6px 9px;
+  }
+}
+
+@media (min-width: 768px) {
+  .nav-dock {
+    --item-size: 46px;
+    --item-gap: 10px;
+    padding: 7px 11px;
+  }
+}
+
+.nav-dock__list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--item-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-dock__list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Raised circular glass indicator sliding smoothly between active nav icons */
+.nav-dock__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--item-size);
+  height: var(--item-size);
+  border-radius: 9999px;
+  border: 1px solid var(--dock-active-border);
+  background-color: var(--dock-active-bg);
+  box-shadow: var(--dock-active-shadow);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(var(--indicator-x), 0, 0);
+  will-change: transform;
+  transition:
+    transform 230ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 1850ms var(--transition-easing) 350ms,
+    border-color 1850ms var(--transition-easing) 350ms,
+    box-shadow 1850ms var(--transition-easing) 350ms;
+}
+
+.nav-dock--no-slide .nav-dock__indicator {
+  transition:
+    background-color 1850ms var(--transition-easing) 350ms,
+    border-color 1850ms var(--transition-easing) 350ms,
+    box-shadow 1850ms var(--transition-easing) 350ms;
+}
+
+.nav-dock__item,
+.nav-dock__theme-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--item-size);
+  height: var(--item-size);
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--dock-icon);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Slightly subdue destinations not yet built while keeping interaction clear */
+.nav-dock__item[data-available='false']:not(.nav-dock__item--active) {
+  opacity: 0.84;
+}
+
+.nav-dock__item--active {
+  color: var(--dock-icon-active);
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-dock__item:hover:not(.nav-dock__item--active),
+  .nav-dock__theme-btn:hover {
+    background-color: var(--dock-hover-bg);
+    color: var(--dock-icon-hover);
+    transform: translateY(-1.5px);
+  }
+
+  .nav-dock__item--active:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.nav-dock__item:active,
+.nav-dock__theme-btn:active {
+  transform: scale(0.93);
+}
+
+.nav-dock__item:focus-visible,
+.nav-dock__theme-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nav-dock__icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .nav-dock__icon {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+/* Subtle vertical divider separating nav links from integrated theme toggle */
+.nav-dock__divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 3px;
+  background-color: var(--dock-divider);
+  flex-shrink: 0;
+  transition: background-color 1850ms var(--transition-easing) 350ms;
+}
+
+@media (min-width: 380px) {
+  .nav-dock__divider {
+    margin: 0 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .nav-dock__divider {
+    height: 24px;
+    margin: 0 6px 0 8px;
+  }
+}
+
+/* Integrated theme toggle wrapper & smooth sun/moon icon transition */
+.nav-dock__theme-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-dock__theme-icon {
+  position: absolute;
+  transition:
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 900ms var(--transition-easing);
+}
+
+.nav-dock__theme-icon--sun {
+  color: var(--dock-sun);
+}
+
+.nav-dock__theme-icon--moon {
+  color: var(--dock-moon);
+}
+
+html[data-theme='day'] .nav-dock__theme-icon--sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html[data-theme='day'] .nav-dock__theme-icon--moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.72);
+}
+
+html[data-theme='night'] .nav-dock__theme-icon--sun {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.72);
+}
+
+html[data-theme='night'] .nav-dock__theme-icon--moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* Minimal floating tooltip — above dock on mobile, below dock on desktop */
+.nav-dock__tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--dock-tooltip-border);
+  background-color: var(--dock-tooltip-bg);
+  color: var(--dock-tooltip-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 20;
+}
+
+@media (min-width: 768px) {
+  .nav-dock__tooltip {
+    top: calc(100% + 10px);
+    bottom: auto;
+    transform: translate(-50%, -4px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-dock__list-item:hover .nav-dock__tooltip,
+  .nav-dock__theme-wrap:hover .nav-dock__tooltip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.nav-dock__item:focus-visible + .nav-dock__tooltip,
+.nav-dock__theme-btn:focus-visible + .nav-dock__tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-dock,
+  .nav-dock__indicator,
+  .nav-dock__item,
+  .nav-dock__theme-btn,
+  .nav-dock__theme-icon,
+  .nav-dock__tooltip,
+  .nav-dock__divider {
+    transition: none;
+  }
+
+  .nav-dock__item:hover,
+  .nav-dock__theme-btn:hover,
+  .nav-dock__item:active,
+  .nav-dock__theme-btn:active {
+    transform: none;
+  }
+}

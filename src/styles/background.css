@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Persistent Full-Viewport Painted Background Scene
+   Aspect-locked canvas guarantees pixel-exact alignment between clean sky
+   plates, separated celestial sprites, and the mountain-ridge occlusion mask.
+   Avoids background-attachment: fixed for full iOS Safari & mobile support.
+   ========================================================================== */
+
+.bg-scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: var(--z-bg-base);
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background-color: var(--bg-fallback);
+}
+
+/* Overscanned stage driven strictly by GPU-composited translate3d parallax */
+.bg-scene__stage {
+  position: absolute;
+  inset: calc(var(--bg-overscan) * -1);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: strict;
+  container-type: size;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Exact cover-proportioned painting frame so 0%..100% matches artwork pixels */
+.bg-scene__canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+
+html[data-bg-variant='desktop'] .bg-scene__canvas {
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+}
+
+html[data-bg-variant='mobile'] .bg-scene__canvas {
+  width: max(100cqw, calc(100cqh * 9 / 16));
+  height: max(100cqh, calc(100cqw * 16 / 9));
+}
+
+/* Stationary horizon-aligned landscape plates (never translated during switch) */
+.bg-scene__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.bg-scene__layer--active {
+  opacity: 1;
+  z-index: 2;
+}
+
+/* Sky-only layer clipped precisely along the distant painted mountain ridge so
+   descending and rising sun/moon pass behind the hills rather than foreground. */
+.bg-scene__celestial-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html[data-bg-variant='desktop'] .bg-scene__celestial-sky {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 51%,
+    92% 51%,
+    88% 52%,
+    84% 63%,
+    80% 64%,
+    76% 63%,
+    72% 62.2%,
+    68% 65%,
+    64% 69%,
+    60% 66.5%,
+    56% 67.4%,
+    52% 69.2%,
+    48% 70.6%,
+    44% 70.9%,
+    40% 67%,
+    36% 64.6%,
+    32% 62.7%,
+    28% 61.5%,
+    24% 60.6%,
+    20% 60.9%,
+    16% 61.3%,
+    12% 55.3%,
+    8% 54.2%,
+    0% 51%
+  );
+}
+
+html[data-bg-variant='mobile'] .bg-scene__celestial-sky {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 66%,
+    92% 62.5%,
+    88% 65.2%,
+    84% 66.2%,
+    80% 71.1%,
+    76% 70.4%,
+    72% 71.6%,
+    68% 73.5%,
+    64% 73.2%,
+    60% 73.6%,
+    56% 74.6%,
+    52% 75.4%,
+    48% 77%,
+    44% 76.2%,
+    40% 73%,
+    36% 72%,
+    32% 71%,
+    28% 70.4%,
+    24% 69.7%,
+    20% 70%,
+    16% 70.3%,
+    12% 68.2%,
+    8% 62.4%,
+    0% 64.2%
+  );
+}
+
+/* Separated hand-painted celestial sprites with genuine RGBA alpha glow.
+   Standalone `translate` handles centering so WAAPI `transform` animates purely
+   in GPU pixels (tx, ty, scale) with zero unit mismatch on rapid reversals. */
+.bg-scene__celestial {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  opacity: 0;
+  translate: -50% -50%;
+  transform: translate3d(0px, 0px, 0px) scale(1);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.bg-scene__celestial--active {
+  opacity: 1;
+}
+
+/* Exact resting coordinates measured from ChatGPT V2 source paintings */
+html[data-bg-variant='desktop'] .bg-scene__celestial--sun {
+  left: 68.24%;
+  top: 18.72%;
+  width: 13.28%;
+}
+
+html[data-bg-variant='desktop'] .bg-scene__celestial--moon {
+  left: 68.34%;
+  top: 18.90%;
+  width: 13.28%;
+}
+
+html[data-bg-variant='mobile'] .bg-scene__celestial--sun {
+  left: 70.44%;
+  top: 21.99%;
+  width: 23.59%;
+}
+
+html[data-bg-variant='mobile'] .bg-scene__celestial--moon {
+  left: 71.48%;
+  top: 22.35%;
+  width: 23.59%;
+}
+
+/* Single low-intensity atmospheric light wash bridging day↔night crossfade */
+.bg-scene__light-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.bg-scene__light-wash[data-direction='day-to-night'] {
+  background: var(--light-wash-dusk);
+}
+
+.bg-scene__light-wash[data-direction='night-to-day'] {
+  background: var(--light-wash-dawn);
+}
+
+/* Subtle static atmospheric edge scrim (no non-interpolatable gradient transition) */
+.bg-scene__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--scrim-gradient);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-scene__stage {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .bg-scene__celestial {
+    will-change: auto;
+  }
+
+  .bg-scene__light-wash {
+    display: none;
+  }
+
+  .bg-scene__scrim {
+    transition: none;
+  }
+}

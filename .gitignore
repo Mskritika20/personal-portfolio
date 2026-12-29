@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.vite/
+*.local
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local raw artwork backups and design references (production WebPs live in public/backgrounds/)
+background/
+background-v2/
+references/
+
+# OS metadata
+.DS_Store
+Thumbs.db
