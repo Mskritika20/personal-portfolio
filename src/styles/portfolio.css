@@ -1,0 +1,541 @@
+/* ==========================================================================
+   Compact Translucent Editorial Portfolio Interior
+   - Translucent sheet (64% Day / 66% Night) preserves the painted landscape.
+   - Zero nested or full-sheet backdrop-filter layers for 60 FPS switching & scroll.
+   - Compact 3-project showcase, zero unfinished/learning/journal sections.
+   ========================================================================== */
+
+.portfolio-sheet {
+  position: relative;
+  width: 100%;
+  max-width: var(--sheet-max-width);
+  margin: 0 auto;
+  padding: var(--sheet-pad-y) var(--sheet-pad-x);
+  border-radius: var(--sheet-radius);
+  border: 1px solid var(--sheet-border);
+  background-color: var(--sheet-bg-fallback);
+  box-shadow: var(--sheet-shadow);
+  color: var(--text-primary);
+  transition:
+    background-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portfolio-sheet {
+    background-color: var(--sheet-bg);
+  }
+}
+
+.portfolio-section {
+  scroll-margin-top: calc(var(--dock-height-desktop) + 30px);
+}
+
+.portfolio-section + .portfolio-section {
+  margin-top: var(--section-gap);
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+
+/* 1. Compact Personal Introduction & exact About line */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: var(--sky-safe-top);
+}
+
+.hero__head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hero__subtitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-muted);
+  transition: color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero__about {
+  margin: 2px 0 2px;
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  transition: color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+@media (max-width: 359px) {
+  .hero {
+    gap: 8px;
+  }
+
+  .hero__subtitle {
+    font-size: 0.82rem;
+  }
+
+  .hero__about {
+    font-size: 0.95rem;
+  }
+
+  .social-pill {
+    padding: 0 11px;
+    font-size: 0.82rem;
+  }
+}
+
+/* 2. Compact 3-Project Showcase (stacked mobile, sleek horizontal rows >= 600px) */
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-radius: 12px;
+  border: 1px solid var(--sheet-card-border);
+  background-color: var(--sheet-card-bg);
+  overflow: hidden;
+  contain: layout style;
+  transition: border-color var(--ui-transition);
+}
+
+@media (min-width: 600px) {
+  .project-row {
+    grid-template-columns: 204px minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-row:hover {
+    border-color: var(--sheet-card-hover-border);
+  }
+}
+
+.project-row__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 184px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--sheet-card-border);
+  background-color: rgba(23, 21, 28, 0.04);
+}
+
+@media (min-width: 600px) {
+  .project-row__media {
+    max-height: none;
+    height: 100%;
+    min-height: 126px;
+    border-bottom: 0;
+    border-right: 1px solid var(--sheet-card-border);
+  }
+}
+
+.project-row__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.project-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 14px 8px;
+}
+
+@media (min-width: 600px) {
+  .project-row__body {
+    padding: 12px 16px 8px;
+  }
+}
+
+.project-row__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.status-badge--live {
+  background-color: var(--badge-live-bg);
+  color: var(--badge-live-text);
+  border-color: var(--badge-live-border);
+}
+
+.status-badge--live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: currentColor;
+}
+
+.status-badge--metric {
+  background-color: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+  border-color: var(--badge-neutral-border);
+}
+
+.status-badge--study {
+  background-color: var(--badge-warm-bg);
+  color: var(--badge-warm-text);
+  border-color: var(--badge-warm-border);
+}
+
+.project-row__desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.project-row__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.project-row__tech {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.project-row__links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.project-row__links .editorial-link {
+  font-size: 0.8125rem;
+}
+
+/* 3 & 5. Experience & Education — compact hairline rows */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sheet-divider);
+}
+
+.timeline-item:first-child {
+  padding-top: 0;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .timeline-item {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+  }
+}
+
+.timeline-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.timeline-item__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-item__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline-item__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background-color: #ffffff;
+  border: 1px solid var(--sheet-card-border);
+  padding: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.timeline-item__org {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent-warm);
+}
+
+.timeline-item__bullets {
+  margin: 3px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+/* 4. Technical Skills — compact icon pills */
+.skills-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skills-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+@media (min-width: 640px) {
+  .skills-group {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+  }
+}
+
+.skills-group__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--sheet-pill-border);
+  background-color: var(--sheet-pill-bg);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.skill-pill svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--link-color);
+}
+
+/* 6. Genuine GitHub Contribution Heatmap */
+.gh-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--sheet-card-border);
+  background-color: var(--sheet-card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  contain: layout style;
+}
+
+.gh-calendar-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.gh-calendar-inner {
+  min-width: 636px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gh-months {
+  position: relative;
+  height: 14px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.gh-months span {
+  position: absolute;
+  top: 0;
+}
+
+.gh-grid-svg svg {
+  display: block;
+}
+
+.gh-cell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--activity-cell-empty);
+}
+
+.gh-cell--pad {
+  background-color: transparent;
+}
+
+.gh-cell[data-level='1'] {
+  background-color: var(--activity-cell-low);
+}
+
+.gh-cell[data-level='2'] {
+  background-color: var(--activity-cell-mid);
+}
+
+.gh-cell[data-level='3'] {
+  background-color: var(--activity-cell-high);
+}
+
+.gh-cell[data-level='4'] {
+  background-color: var(--activity-cell-max);
+}
+
+.gh-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.gh-legend__scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* 7. Contact & Footer */
+.contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.portfolio-footer {
+  margin-top: var(--section-gap);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sheet-card-border);
+  background-color: var(--sheet-card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media (min-width: 640px) {
+  .portfolio-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-sheet,
+  .hero__subtitle,
+  .hero__about,
+  .project-row {
+    transition: none;
+  }
+}

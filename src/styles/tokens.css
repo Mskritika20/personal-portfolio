@@ -1,19 +1,19 @@
 /* ==========================================================================
-   Design Tokens — Kritika Portfolio (Phase 1)
-   Sarvam AI-inspired terracotta/indigo editorial minimalism + glass surfaces
+   Design Tokens — Kritika Venigalla Portfolio
+   Sarvam-inspired indigo/terracotta accents + contemporary translucent glass
    ========================================================================== */
 
 :root {
-  /* Layer stacking architecture (future nav/content sits safely above bg & leaves) */
+  /* Layer stacking architecture */
   --z-bg-base: 0;
   --z-leaves: 6;
   --z-content: 10;
   --z-nav: 100;
 
-  /* Background overscan protects parallax movement from exposing blank edges */
-  --bg-overscan: 12px;
+  /* Background overscan protects parallax & scroll depth from exposing blank edges */
+  --bg-overscan: 16px;
 
-  /* Shared transition timings (mirrored in src/config/animation.ts) */
+  /* Shared celestial transition timings (mirrored in src/config/animation.ts) */
   --transition-duration: 2800ms;
   --transition-easing: cubic-bezier(0.45, 0, 0.25, 1);
 
@@ -21,37 +21,130 @@
   --dock-height-mobile: 56px;
   --dock-height-desktop: 60px;
   --dock-blur: 8px;
+
+  /* Sarvam-inspired core accent spectrum */
+  --palette-indigo: #3333cc;
+  --palette-periwinkle: #6366f1;
+  --palette-soft-blue: #c1ccf5;
+  --palette-blush: #fceaf0;
+  --palette-magenta: #d4508e;
+  --palette-peach: #fddcce;
+  --palette-terracotta: #ee7944;
+  --palette-burnt-orange: #a5460f;
+
+  /* Typography — Space Grotesk headings + Geist UI/body (self-hosted WOFF2) */
+  --font-heading: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Contemporary developer portfolio type scale (compact, restrained) */
+  --text-name: clamp(1.875rem, 1.45rem + 1.55vw, 2.625rem);
+  --text-section: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-item: 1.0625rem;
+  --text-body: 0.95rem;
+  --text-meta: 0.8125rem;
+
+  /* Restrained functional interaction transition */
+  --ui-transition: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Celestial-safe prelude & compact editorial sheet geometry */
+  --sky-safe-top: clamp(148px, 29svh, 272px);
+  --shell-pad-x: 12px;
+  --sheet-max-width: 820px;
+  --sheet-blur: 0px;
+  --sheet-radius: 18px;
+  --sheet-pad-x: 16px;
+  --sheet-pad-y: 18px;
+  --section-gap: 22px;
+}
+
+@media (min-width: 380px) {
+  :root {
+    --sky-safe-top: clamp(164px, 28.5svh, 268px);
+    --shell-pad-x: 14px;
+    --sheet-pad-x: 18px;
+    --sheet-pad-y: 20px;
+  }
 }
 
 @media (min-width: 768px) {
   :root {
-    --bg-overscan: 22px;
-    --dock-blur: 12px;
+    --bg-overscan: 26px;
+    --dock-blur: 10px;
+    --sky-safe-top: clamp(202px, 23.5svh, 252px);
+    --shell-pad-x: 24px;
+    --sheet-blur: 0px;
+    --sheet-radius: 20px;
+    --sheet-pad-x: 28px;
+    --sheet-pad-y: 24px;
+    --section-gap: 26px;
   }
 }
 
-/* Daylight — Warm ivory glass, terracotta & slate-indigo accents */
+@media (min-width: 1024px) {
+  :root {
+    --sky-safe-top: clamp(216px, 27.5svh, 296px);
+    --shell-pad-x: 32px;
+    --sheet-pad-x: 32px;
+    --sheet-pad-y: 28px;
+    --section-gap: 28px;
+  }
+}
+
+/* Daylight — significantly more translucent warm ivory (painting stays recognizable) */
 :root,
 html[data-theme='day'] {
   color-scheme: light;
 
   --bg-fallback: #f5e5d8;
   --accent-primary: #d96b38;
-  --accent-secondary: #4c63b6;
+  --accent-secondary: #3333cc;
 
-  --surface-glass: rgba(250, 244, 236, 0.72);
-  --surface-glass-hover: rgba(255, 250, 244, 0.88);
-  --surface-border: rgba(120, 88, 68, 0.20);
+  --surface-glass: rgba(250, 248, 243, 0.50);
+  --surface-glass-hover: rgba(255, 252, 247, 0.72);
+  --surface-border: rgba(37, 35, 41, 0.14);
   --surface-shadow:
-    0 10px 30px rgba(48, 36, 56, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    0 10px 30px rgba(48, 36, 56, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 
-  --text-primary: #1f1d24;
-  --text-secondary: #4d4756;
+  --text-primary: #17151c;
+  --text-secondary: #231f2d;
+  --text-muted: #342f42;
   --icon-celestial: #c85a2b;
-  --focus-ring: #4c63b6;
+  --focus-ring: #2b2bb8;
 
-  /* Soft atmospheric light-wash gradients (element opacity animated to ~0.12 peak) */
+  /* Primary translucent sheet (background alpha ONLY — text opacity stays 1) */
+  --sheet-bg: rgba(250, 248, 243, 0.64);
+  --sheet-bg-fallback: rgba(250, 248, 243, 0.90);
+  --sheet-border: rgba(37, 35, 41, 0.13);
+  --sheet-shadow:
+    0 12px 36px rgba(42, 34, 52, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  --sheet-divider: rgba(23, 21, 28, 0.13);
+  --sheet-card-bg: rgba(250, 248, 243, 0.62);
+  --sheet-card-border: rgba(23, 21, 28, 0.12);
+  --sheet-card-hover-border: rgba(43, 43, 184, 0.32);
+  --sheet-pill-bg: rgba(250, 248, 243, 0.56);
+  --sheet-pill-border: rgba(23, 21, 28, 0.14);
+  --link-color: #2424a8;
+  --link-hover: #18187d;
+  --accent-warm: #9a3f0c;
+  --badge-live-bg: rgba(22, 128, 72, 0.12);
+  --badge-live-text: #126138;
+  --badge-live-border: rgba(22, 128, 72, 0.28);
+  --badge-neutral-bg: rgba(43, 43, 184, 0.09);
+  --badge-neutral-text: #2424a8;
+  --badge-neutral-border: rgba(43, 43, 184, 0.22);
+  --badge-warm-bg: rgba(165, 70, 15, 0.10);
+  --badge-warm-text: #8c3a0b;
+  --badge-warm-border: rgba(165, 70, 15, 0.24);
+  --activity-cell-empty: rgba(23, 21, 28, 0.09);
+  --activity-cell-low: rgba(99, 102, 241, 0.28);
+  --activity-cell-mid: rgba(51, 51, 204, 0.50);
+  --activity-cell-high: rgba(51, 51, 204, 0.78);
+  --activity-cell-max: #2424a8;
+
+  /* Soft atmospheric light-wash gradients */
   --light-wash-dawn: radial-gradient(
     ellipse 110% 90% at 64% 58%,
     rgba(255, 224, 178, 0.96) 0%,
@@ -65,7 +158,6 @@ html[data-theme='day'] {
     rgba(30, 36, 68, 0) 82%
   );
 
-  /* Neutral subtle edge vignette — avoids abrupt non-interpolatable gradient snaps */
   --scrim-gradient: linear-gradient(
     to bottom,
     rgba(28, 24, 42, 0.06) 0%,
@@ -74,23 +166,19 @@ html[data-theme='day'] {
     rgba(24, 20, 36, 0.14) 100%
   );
 
-  /* Daylight painterly falling-leaf palette (adapted to sunlit autumn foliage) */
+  /* Daylight falling leaves */
   --leaf-1-fill: #ee7944;
   --leaf-1-shade: #c95b2e;
   --leaf-1-vein: #9e401c;
-
   --leaf-2-fill: #a5460f;
   --leaf-2-shade: #7e340b;
   --leaf-2-vein: #5d2407;
-
   --leaf-3-fill: #d4508e;
   --leaf-3-shade: #ae3e73;
   --leaf-3-vein: #852c56;
-
   --leaf-4-fill: #dda15e;
   --leaf-4-shade: #bc8142;
   --leaf-4-vein: #8e5f2d;
-
   --leaf-5-fill: #9e89ba;
   --leaf-5-shade: #7c6899;
   --leaf-5-vein: #5e4d78;
@@ -98,11 +186,11 @@ html[data-theme='day'] {
   /* Floating navigation dock — Daylight warm ivory frosted glass */
   --dock-bg: rgba(250, 248, 243, 0.44);
   --dock-bg-fallback: rgba(250, 248, 243, 0.88);
-  --dock-border: rgba(255, 255, 255, 0.66);
+  --dock-border: rgba(255, 255, 255, 0.62);
   --dock-shadow:
     0 10px 30px rgba(42, 34, 52, 0.14),
     0 2px 8px rgba(42, 34, 52, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -1px 0 rgba(168, 138, 120, 0.14);
   --dock-icon: #2d2c3f;
   --dock-icon-hover: #1d1c2e;
@@ -111,7 +199,7 @@ html[data-theme='day'] {
   --dock-moon: #f0d9a8;
   --dock-divider: rgba(45, 44, 63, 0.22);
   --dock-active-bg: rgba(255, 253, 249, 0.78);
-  --dock-active-border: rgba(255, 255, 255, 0.92);
+  --dock-active-border: rgba(255, 255, 255, 0.90);
   --dock-active-shadow:
     0 4px 12px rgba(51, 51, 204, 0.14),
     0 1px 3px rgba(32, 28, 48, 0.08),
@@ -130,43 +218,70 @@ html[data-theme='day'] {
   }
 }
 
-/* Nighttime — Midnight-indigo glass & crescent gold accents */
+/* Nighttime — restrained midnight-indigo tint letting twilight hills breathe through */
 html[data-theme='night'] {
   color-scheme: dark;
 
   --bg-fallback: #1b213d;
   --accent-primary: #e8c58c;
-  --accent-secondary: #9fb2f2;
+  --accent-secondary: #b7abe8;
 
-  --surface-glass: rgba(28, 34, 62, 0.64);
-  --surface-glass-hover: rgba(40, 48, 86, 0.80);
-  --surface-border: rgba(193, 204, 245, 0.22);
+  --surface-glass: rgba(15, 18, 38, 0.56);
+  --surface-glass-hover: rgba(28, 34, 66, 0.76);
+  --surface-border: rgba(193, 204, 245, 0.16);
   --surface-shadow:
-    0 12px 34px rgba(8, 10, 24, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 12px 34px rgba(8, 10, 24, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
 
-  --text-primary: #f4f3f8;
-  --text-secondary: #c2c7de;
+  --text-primary: #f6f3fa;
+  --text-secondary: #dfdbf0;
+  --text-muted: #c6c1e2;
   --icon-celestial: #f0d399;
-  --focus-ring: #9fb2f2;
+  --focus-ring: #c2b7f2;
 
-  /* Nighttime painterly falling-leaf palette (moonlit copper, periwinkle, lavender, rose) */
+  --sheet-bg: rgba(15, 18, 38, 0.66);
+  --sheet-bg-fallback: rgba(15, 18, 38, 0.90);
+  --sheet-border: rgba(193, 204, 245, 0.16);
+  --sheet-shadow:
+    0 16px 44px rgba(6, 8, 22, 0.34),
+    inset 0 1px 0 rgba(220, 214, 252, 0.10);
+  --sheet-divider: rgba(245, 237, 245, 0.13);
+  --sheet-card-bg: rgba(18, 22, 48, 0.56);
+  --sheet-card-border: rgba(193, 204, 245, 0.15);
+  --sheet-card-hover-border: rgba(194, 183, 242, 0.42);
+  --sheet-pill-bg: rgba(24, 29, 60, 0.56);
+  --sheet-pill-border: rgba(193, 204, 245, 0.18);
+  --link-color: #c2b7f2;
+  --link-hover: #e1dcfa;
+  --accent-warm: #f29a6e;
+  --badge-live-bg: rgba(52, 211, 153, 0.14);
+  --badge-live-text: #86efac;
+  --badge-live-border: rgba(52, 211, 153, 0.30);
+  --badge-neutral-bg: rgba(193, 204, 245, 0.12);
+  --badge-neutral-text: #d6d0f7;
+  --badge-neutral-border: rgba(193, 204, 245, 0.24);
+  --badge-warm-bg: rgba(238, 121, 68, 0.14);
+  --badge-warm-text: #f7b38f;
+  --badge-warm-border: rgba(238, 121, 68, 0.28);
+  --activity-cell-empty: rgba(193, 204, 245, 0.10);
+  --activity-cell-low: rgba(164, 151, 216, 0.32);
+  --activity-cell-mid: rgba(164, 151, 216, 0.56);
+  --activity-cell-high: rgba(193, 204, 245, 0.78);
+  --activity-cell-max: #eef0ff;
+
+  /* Nighttime falling leaves */
   --leaf-1-fill: #c47752;
   --leaf-1-shade: #97563b;
   --leaf-1-vein: #6f3d2a;
-
   --leaf-2-fill: #6e7bb8;
   --leaf-2-shade: #505c94;
   --leaf-2-vein: #3b4473;
-
   --leaf-3-fill: #a497d8;
   --leaf-3-shade: #7d70ad;
   --leaf-3-vein: #5b5086;
-
   --leaf-4-fill: #b85d88;
   --leaf-4-shade: #8c4266;
   --leaf-4-vein: #662e4a;
-
   --leaf-5-fill: #9e6e78;
   --leaf-5-shade: #754d57;
   --leaf-5-vein: #54363e;

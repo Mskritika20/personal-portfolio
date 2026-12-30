@@ -9,6 +9,7 @@ export interface NavigationDockOptions {
   themeController: ThemeController;
   themeAnnouncerEl: HTMLElement | null;
   navAnnouncerEl: HTMLElement | null;
+  scrollToSection?: (id: string) => void;
 }
 
 /**
@@ -22,7 +23,6 @@ export interface NavigationDockOptions {
 export class NavigationDock {
   private readonly nav: HTMLElement;
   private readonly list: HTMLUListElement;
-  private readonly indicator: HTMLSpanElement;
   private readonly themeButton: HTMLButtonElement;
   private readonly themeTooltip: HTMLSpanElement;
   private readonly itemElements = new Map<string, HTMLAnchorElement>();
@@ -31,17 +31,20 @@ export class NavigationDock {
   private readonly themeController: ThemeController;
   private readonly themeAnnouncer: HTMLElement | null;
   private readonly navAnnouncer: HTMLElement | null;
+  private readonly scrollToSection: ((id: string) => void) | undefined;
   private readonly reducedMotionQuery: MediaQueryList;
   private readonly unsubscribeTheme: () => void;
 
   private resizeObserver: ResizeObserver | null = null;
   private sectionObserver: IntersectionObserver | null = null;
   private activeId: string;
+  private ignoreObserverUntil = 0;
 
   constructor(options: NavigationDockOptions) {
     this.themeController = options.themeController;
     this.themeAnnouncer = options.themeAnnouncerEl;
     this.navAnnouncer = options.navAnnouncerEl;
+    this.scrollToSection = options.scrollToSection;
     this.reducedMotionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
 
     const initialHash = window.location.hash.replace(/^#/, '');
@@ -142,7 +145,6 @@ export class NavigationDock {
 
     this.nav = nav;
     this.list = list;
-    this.indicator = indicator;
     this.themeButton = themeButton;
     this.themeTooltip = themeTooltip;
 
@@ -231,6 +233,9 @@ export class NavigationDock {
 
     this.sectionObserver = new IntersectionObserver(
       (entries) => {
+        if (performance.now() < this.ignoreObserverUntil) {
+          return;
+        }
         for (const entry of entries) {
           if (entry.isIntersecting && entry.target.id) {
             this.setActive(entry.target.id, false);
@@ -262,6 +267,12 @@ export class NavigationDock {
     if (event.detail > 0) {
       const target = event.currentTarget as HTMLElement | null;
       target?.blur();
+    }
+
+    if (this.scrollToSection) {
+      this.ignoreObserverUntil = performance.now() + 700;
+      this.scrollToSection(item.id);
+      return;
     }
 
     const behavior: ScrollBehavior = this.reducedMotionQuery.matches ? 'auto' : 'smooth';
@@ -302,15 +313,23 @@ export class NavigationDock {
 
     if (!animate) {
       this.nav.classList.add('nav-dock--no-slide');
+      // Avoid synchronous forced layout read on initial paint when active item is Home (first slot)
+      if (this.activeId === NAV_ITEMS[0].id) {
+        this.nav.style.setProperty('--indicator-x', '0px');
+      } else {
+        window.requestAnimationFrame(() => {
+          this.nav.style.setProperty('--indicator-x', `${parentLi.offsetLeft}px`);
+        });
+      }
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          this.nav.classList.remove('nav-dock--no-slide');
+        });
+      });
+      return;
     }
 
     this.nav.style.setProperty('--indicator-x', `${parentLi.offsetLeft}px`);
-
-    if (!animate) {
-      // Force layout before restoring smooth slide transition on next interaction
-      void this.indicator.offsetWidth;
-      this.nav.classList.remove('nav-dock--no-slide');
-    }
   }
 
   private syncThemeAccessibility(theme: Theme, announce: boolean): void {

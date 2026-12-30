@@ -90,6 +90,8 @@ export const PARALLAX_CONFIG = {
   desktopMaxY: 8,
   mobileMaxX: 6,
   mobileMaxY: 0,
+  desktopScrollMaxY: 12,
+  mobileScrollMaxY: 8,
   /** Exponential damping factor per 16.67ms frame. */
   damping: 0.085,
   /** Horizontal pixel delta sensitivity for passive mobile touch drift. */
@@ -100,7 +102,7 @@ export const PARALLAX_CONFIG = {
 
 export const PRELOAD_CONFIG = {
   /** Wait past initial critical paint/TTI window before quietly fetching alternate theme. */
-  settleDelayMs: 2200,
-  idleTimeoutMs: 2500,
-  fallbackDelayMs: 900,
+  settleDelayMs: 900,
+  idleTimeoutMs: 1200,
+  fallbackDelayMs: 500,
 } as const;

@@ -103,6 +103,10 @@ export class CelestialTransition {
   private readonly ease: (t: number) => number;
   private activeAnimations: Animation[] = [];
   private transitionSeq = 0;
+  private isTransitioning = false;
+  private currentCommittedTheme: Theme = 'day';
+  private cachedSpriteSize = 0;
+  private readonly onResize: () => void;
 
   constructor(elements: CelestialTransitionElements) {
     this.elements = elements;
@@ -111,6 +115,11 @@ export class CelestialTransition {
     this.ease = createCubicBezier(x1, y1, x2, y2);
     this.elements.celestialSlot.dataset.celestialMode =
       TRANSITION_CONFIG.hasSeparatedCelestialAssets ? 'isolated-sprites' : 'baked-plates';
+
+    this.onResize = (): void => {
+      this.cachedSpriteSize = 0;
+    };
+    window.addEventListener('resize', this.onResize, { passive: true });
   }
 
   prefersReducedMotion(): boolean {
@@ -120,6 +129,8 @@ export class CelestialTransition {
   applyInstant(theme: Theme): void {
     this.transitionSeq += 1;
     this.cancelActiveAnimations();
+    this.isTransitioning = false;
+    this.currentCommittedTheme = theme;
     this.commitFinalState(theme);
   }
 
@@ -127,16 +138,32 @@ export class CelestialTransition {
     const seq = ++this.transitionSeq;
     const { dayLayer, nightLayer, sunSprite, moonSprite, lightWash } = this.elements;
 
-    // Sample live compositor state BEFORE cancelling any active animations
-    const dayStartOpacity = parseFloat(window.getComputedStyle(dayLayer).opacity) || 0;
-    const nightStartOpacity = parseFloat(window.getComputedStyle(nightLayer).opacity) || 0;
-    const sunLive = readLiveSpriteState(sunSprite);
-    const moonLive = readLiveSpriteState(moonSprite);
+    // Avoid forced synchronous style/layout on normal clicks — only read live
+    // compositor matrices when reversing a transition mid-flight.
+    let dayStartOpacity: number;
+    let nightStartOpacity: number;
+    let sunLive: SpriteTransform;
+    let moonLive: SpriteTransform;
+
+    if (this.isTransitioning) {
+      dayStartOpacity = parseFloat(window.getComputedStyle(dayLayer).opacity) || 0;
+      nightStartOpacity = parseFloat(window.getComputedStyle(nightLayer).opacity) || 0;
+      sunLive = readLiveSpriteState(sunSprite);
+      moonLive = readLiveSpriteState(moonSprite);
+    } else {
+      const wasDay = this.currentCommittedTheme === 'day';
+      dayStartOpacity = wasDay ? 1 : 0;
+      nightStartOpacity = wasDay ? 0 : 1;
+      sunLive = { x: 0, y: 0, scale: 1, opacity: wasDay ? 1 : 0 };
+      moonLive = { x: 0, y: 0, scale: 1, opacity: wasDay ? 0 : 1 };
+    }
 
     this.cancelActiveAnimations();
 
     // Respect reduced-motion preference with a clean instant swap
     if (this.prefersReducedMotion() || typeof dayLayer.animate !== 'function') {
+      this.isTransitioning = false;
+      this.currentCommittedTheme = targetTheme;
       this.commitFinalState(targetTheme);
       return seq === this.transitionSeq;
     }
@@ -154,8 +181,12 @@ export class CelestialTransition {
     const outgoingLive = isToNight ? sunLive : moonLive;
     const incomingLive = isToNight ? moonLive : sunLive;
 
-    // Scale curved arc offsets by each sprite's actual rendered pixel width
-    const spriteSize = outgoingSprite.getBoundingClientRect().width || 160;
+    // Cache rendered sprite width so repeat clicks never trigger layout
+    if (this.cachedSpriteSize === 0) {
+      const measured = outgoingSprite.getBoundingClientRect().width;
+      this.cachedSpriteSize = measured > 0 ? measured : 160;
+    }
+    const spriteSize = this.cachedSpriteSize;
     const arc = TRANSITION_CONFIG.celestialArc[variant];
 
     const descentEndX = arc.descentEndX * spriteSize;
@@ -283,6 +314,29 @@ export class CelestialTransition {
       }
     }
 
+    // 4. Subtle atmospheric light wash (900–1700ms, opacity-only cosine bell peaking at 12%)
+    const washFrames: Keyframe[] = [{ opacity: 0, offset: 0 }];
+    const washSteps = 12;
+    const peakRatio = (washPeak - washStart) / (washEnd - washStart);
+    for (let i = 0; i <= washSteps; i++) {
+      const u = i / washSteps;
+      const offset = washStart + (washEnd - washStart) * u;
+      // Asymmetric smooth bell peaking smoothly near lightWashPeakMs (1300ms)
+      const halfPhase = u <= peakRatio ? u / peakRatio : (1 - u) / (1 - peakRatio);
+      const bell = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, halfPhase)));
+      washFrames.push({
+        opacity: Number((lightWashMaxOpacity * bell).toFixed(4)),
+        offset,
+      });
+    }
+    washFrames.push({ opacity: 0, offset: 1 });
+
+    // Wait one rAF so html[data-theme] style recalc completes before frame 0 launches
+    await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    if (seq !== this.transitionSeq) {
+      return false;
+    }
+
     // 3. Landscape crossfade (400–2250ms): incoming fades over full-opacity outgoing
     const incomingPlateAnim = incomingLayer.animate(
       [
@@ -304,31 +358,6 @@ export class CelestialTransition {
       ],
       { duration: durationMs, easing: 'linear', fill: 'forwards' },
     );
-
-    // 4. Subtle atmospheric light wash (900–1700ms, cosine bell curve peaking at 12%)
-    const washFrames: Keyframe[] = [
-      { opacity: 0, transform: 'scale(1) translate3d(0px, 0px, 0px)', offset: 0 },
-    ];
-    const washSteps = 12;
-    for (let i = 0; i <= washSteps; i++) {
-      const u = i / washSteps;
-      const offset = washStart + (washEnd - washStart) * u;
-      // Asymmetric smooth bell peaking smoothly near lightWashPeakMs (1300ms)
-      const peakRatio = (washPeak - washStart) / (washEnd - washStart);
-      const halfPhase = u <= peakRatio ? u / peakRatio : (1 - u) / (1 - peakRatio);
-      const bell = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, halfPhase)));
-      const driftY = (isToNight ? 10 : -10) * bell;
-      washFrames.push({
-        opacity: Number((lightWashMaxOpacity * bell).toFixed(4)),
-        transform: `scale(${(1 + 0.04 * bell).toFixed(4)}) translate3d(0px, ${driftY.toFixed(2)}px, 0px)`,
-        offset,
-      });
-    }
-    washFrames.push({
-      opacity: 0,
-      transform: 'scale(1) translate3d(0px, 0px, 0px)',
-      offset: 1,
-    });
 
     const outgoingCelestialAnim = outgoingSprite.animate(outgoingFrames, {
       duration: durationMs,
@@ -355,6 +384,7 @@ export class CelestialTransition {
       outgoingPlateAnim,
       washAnim,
     ];
+    this.isTransitioning = true;
 
     // Lock all 5 tracks to the EXACT same compositor startTime
     const sharedStart = document.timeline.currentTime;
@@ -374,6 +404,8 @@ export class CelestialTransition {
       return false;
     }
 
+    this.isTransitioning = false;
+    this.currentCommittedTheme = targetTheme;
     this.commitFinalState(targetTheme);
     this.cancelActiveAnimations();
     return true;
@@ -420,6 +452,8 @@ export class CelestialTransition {
 
   destroy(): void {
     this.transitionSeq += 1;
+    this.isTransitioning = false;
+    window.removeEventListener('resize', this.onResize);
     this.cancelActiveAnimations();
   }
 }

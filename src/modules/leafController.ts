@@ -32,6 +32,10 @@ export class LeafController {
   private targetWindX = 0;
   private lastPointerX: number | null = null;
   private lastTouchX: number | null = null;
+  private pointerX = 0;
+  private pointerY = 0;
+  private hasPointer = false;
+  private lastWakeSampleMs = 0;
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
@@ -66,14 +70,15 @@ export class LeafController {
         );
       }
       this.lastPointerX = e.clientX;
-
-      // Subtle localized air wake for foreground leaves near the cursor
-      this.applyCursorWake(e.clientX, e.clientY);
+      this.pointerX = e.clientX;
+      this.pointerY = e.clientY;
+      this.hasPointer = true;
       this.scheduleTick();
     };
 
     this.onPointerLeave = (): void => {
       this.lastPointerX = null;
+      this.hasPointer = false;
       this.clearTargets();
     };
 
@@ -292,6 +297,12 @@ export class LeafController {
     const dt = Math.min(Math.max(timestamp - this.lastTimestamp, 0), 64);
     this.lastTimestamp = timestamp;
     const frameScale = dt / 16.6667;
+
+    // Sample nearby cursor wake at most ~20 Hz inside rAF (never inside raw pointermove)
+    if (this.hasPointer && timestamp - this.lastWakeSampleMs >= 48) {
+      this.lastWakeSampleMs = timestamp;
+      this.applyCursorWake(this.pointerX, this.pointerY);
+    }
 
     // Gentle passing-gust decay back to natural ambient breeze
     this.targetWindX *= Math.pow(BREEZE_CONFIG.gustDecay, frameScale);

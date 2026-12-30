@@ -98,23 +98,23 @@
   overflow: visible;
 }
 
-/* Synchronized palette crossfade matching the 400–2250ms landscape transition
+/* Synchronized palette shift during mid-crossfade without long SVG repaint drag
    while leaving leaf positions and animations completely uninterrupted. */
 .leaf__blade {
   fill: var(--leaf-fill);
-  transition: fill 1850ms var(--transition-easing) 400ms;
+  transition: fill 420ms ease 550ms;
 }
 
 .leaf__shade {
   fill: var(--leaf-shade);
   opacity: 0.42;
-  transition: fill 1850ms var(--transition-easing) 400ms;
+  transition: fill 420ms ease 550ms;
 }
 
 .leaf__vein {
   stroke: var(--leaf-vein);
   opacity: 0.68;
-  transition: stroke 1850ms var(--transition-easing) 400ms;
+  transition: stroke 420ms ease 550ms;
 }
 
 /* Painterly depth treatment */

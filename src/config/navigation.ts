@@ -1,9 +1,4 @@
-export type NavIconName =
-  | 'house'
-  | 'folder-code'
-  | 'terminal'
-  | 'book-open'
-  | 'user-round';
+export type NavIconName = 'house' | 'folder-code' | 'terminal' | 'user-round';
 
 export interface NavItemConfig {
   id: string;
@@ -13,14 +8,12 @@ export interface NavItemConfig {
 }
 
 /**
- * Reusable primary navigation configuration for the floating capsule dock.
- * Order matches the editorial design reference: Home, Projects, Technical Skills,
- * Developer Journal, About Me — followed by divider and integrated Sun/Moon toggle.
+ * Primary navigation connected strictly to real, live portfolio sections.
+ * Journal is intentionally omitted until real articles are published.
  */
 export const NAV_ITEMS: readonly NavItemConfig[] = [
   { id: 'home', href: '#home', label: 'Home', icon: 'house' },
   { id: 'projects', href: '#projects', label: 'Projects', icon: 'folder-code' },
-  { id: 'skills', href: '#skills', label: 'Technical Skills', icon: 'terminal' },
-  { id: 'journal', href: '#journal', label: 'Developer Journal', icon: 'book-open' },
-  { id: 'about', href: '#about', label: 'About Me', icon: 'user-round' },
+  { id: 'skills', href: '#skills', label: 'Skills', icon: 'terminal' },
+  { id: 'contact', href: '#contact', label: 'Contact', icon: 'user-round' },
 ];

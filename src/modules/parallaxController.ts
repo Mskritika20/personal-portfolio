@@ -17,8 +17,10 @@ export class ParallaxController {
 
   private currentX = 0;
   private currentY = 0;
+  private currentScrollY = 0;
   private targetX = 0;
   private targetY = 0;
+  private targetScrollY = 0;
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
@@ -27,6 +29,7 @@ export class ParallaxController {
 
   private readonly onPointerMove: (e: PointerEvent) => void;
   private readonly onPointerLeave: () => void;
+  private readonly onScroll: () => void;
   private readonly onTouchStart: (e: TouchEvent) => void;
   private readonly onTouchMove: (e: TouchEvent) => void;
   private readonly onTouchEnd: () => void;
@@ -64,6 +67,14 @@ export class ParallaxController {
 
     this.onPointerLeave = (): void => {
       this.resetTarget();
+    };
+
+    this.onScroll = (): void => {
+      if (!this.isEnabled || document.hidden) {
+        return;
+      }
+      this.updateScrollTarget();
+      this.scheduleTick();
     };
 
     this.onTouchStart = (e: TouchEvent): void => {
@@ -106,13 +117,37 @@ export class ParallaxController {
         this.stopLoop();
         this.currentX = 0;
         this.currentY = 0;
+        this.currentScrollY = 0;
         this.targetX = 0;
         this.targetY = 0;
+        this.targetScrollY = 0;
         this.applyTransform(0, 0);
+      } else {
+        this.updateScrollTarget();
+        this.scheduleTick();
       }
     };
 
+    if (this.isEnabled) {
+      this.updateScrollTarget();
+      this.currentScrollY = this.targetScrollY;
+      this.applyTransform(0, this.currentScrollY);
+    }
+
     this.bindEvents();
+  }
+
+  private updateScrollTarget(): void {
+    const maxScroll = Math.max(
+      document.documentElement.scrollHeight - window.innerHeight,
+      0,
+    );
+    const progress = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+    const isDesktop = window.innerWidth >= 768;
+    const maxShift = isDesktop
+      ? PARALLAX_CONFIG.desktopScrollMaxY
+      : PARALLAX_CONFIG.mobileScrollMaxY;
+    this.targetScrollY = -progress * maxShift;
   }
 
   private bindEvents(): void {
@@ -121,6 +156,7 @@ export class ParallaxController {
       passive: true,
     });
     window.addEventListener('blur', this.onPointerLeave, { passive: true });
+    window.addEventListener('scroll', this.onScroll, { passive: true });
 
     // Strictly passive touch handlers preserve normal vertical page scrolling and taps
     window.addEventListener('touchstart', this.onTouchStart, { passive: true });
@@ -148,7 +184,8 @@ export class ParallaxController {
   private needsUpdate(): boolean {
     return (
       Math.abs(this.targetX - this.currentX) > PARALLAX_CONFIG.epsilon ||
-      Math.abs(this.targetY - this.currentY) > PARALLAX_CONFIG.epsilon
+      Math.abs(this.targetY - this.currentY) > PARALLAX_CONFIG.epsilon ||
+      Math.abs(this.targetScrollY - this.currentScrollY) > PARALLAX_CONFIG.epsilon
     );
   }
 
@@ -175,15 +212,17 @@ export class ParallaxController {
 
     this.currentX += (this.targetX - this.currentX) * alpha;
     this.currentY += (this.targetY - this.currentY) * alpha;
+    this.currentScrollY += (this.targetScrollY - this.currentScrollY) * alpha;
 
     if (!this.needsUpdate()) {
       this.currentX = this.targetX;
       this.currentY = this.targetY;
-      this.applyTransform(this.currentX, this.currentY);
+      this.currentScrollY = this.targetScrollY;
+      this.applyTransform(this.currentX, this.currentY + this.currentScrollY);
       return;
     }
 
-    this.applyTransform(this.currentX, this.currentY);
+    this.applyTransform(this.currentX, this.currentY + this.currentScrollY);
     this.rafId = window.requestAnimationFrame(this.tick);
   };
 
@@ -203,6 +242,7 @@ export class ParallaxController {
     window.removeEventListener('pointermove', this.onPointerMove);
     document.documentElement.removeEventListener('pointerleave', this.onPointerLeave);
     window.removeEventListener('blur', this.onPointerLeave);
+    window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('touchstart', this.onTouchStart);
     window.removeEventListener('touchmove', this.onTouchMove);
     window.removeEventListener('touchend', this.onTouchEnd);

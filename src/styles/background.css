@@ -63,6 +63,8 @@ html[data-bg-variant='mobile'] .bg-scene__canvas {
   z-index: 1;
   pointer-events: none;
   will-change: opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .bg-scene__layer--active {
@@ -78,6 +80,7 @@ html[data-bg-variant='mobile'] .bg-scene__canvas {
   z-index: 3;
   pointer-events: none;
   overflow: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 html[data-bg-variant='desktop'] .bg-scene__celestial-sky {
@@ -194,8 +197,8 @@ html[data-bg-variant='mobile'] .bg-scene__celestial--moon {
   z-index: 4;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity, transform;
-  transform: scale(1) translate3d(0, 0, 0);
+  will-change: opacity;
+  transform: translate3d(0, 0, 0);
 }
 
 .bg-scene__light-wash[data-direction='day-to-night'] {
