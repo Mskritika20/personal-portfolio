@@ -3,7 +3,15 @@
  * Zero external icon-font or runtime library overhead.
  */
 
-export type SocialIconName = 'github' | 'linkedin' | 'x' | 'mail' | 'arrow-up-right' | 'code';
+export type SocialIconName =
+  | 'github'
+  | 'linkedin'
+  | 'x'
+  | 'mail'
+  | 'copy'
+  | 'check'
+  | 'arrow-up-right'
+  | 'code';
 export type SkillIconName = 'code' | 'cpu' | 'server' | 'sparkles';
 
 const SOCIAL_PATHS: Record<SocialIconName, string> = {
@@ -15,6 +23,10 @@ const SOCIAL_PATHS: Record<SocialIconName, string> = {
     '<path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/>',
   mail:
     '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm0 1 8 6 8-6"/>',
+  copy:
+    '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/>',
+  check:
+    '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/>',
   'arrow-up-right':
     '<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>',
   code:

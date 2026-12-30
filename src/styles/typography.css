@@ -22,6 +22,15 @@
   line-gap-override: 0%;
 }
 
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 97%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 .type-name {
   margin: 0;
   font-family: var(--font-heading);

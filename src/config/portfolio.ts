@@ -9,10 +9,6 @@ export interface SocialLink {
 export interface ProjectItem {
   id: string;
   title: string;
-  badge: {
-    label: string;
-    variant: 'live' | 'metric' | 'study';
-  };
   description: string;
   image: {
     src: string;
@@ -68,7 +64,6 @@ export const PROJECTS: readonly ProjectItem[] = [
   {
     id: 'rereads',
     title: 'ReReads',
-    badge: { label: 'Live', variant: 'live' },
     description:
       'Second-hand book marketplace for discovering, buying, selling, and valuing pre-owned books.',
     image: {
@@ -82,7 +77,6 @@ export const PROJECTS: readonly ProjectItem[] = [
   {
     id: 'email-spam-detection',
     title: 'Email Spam Detection',
-    badge: { label: '97.8% acc', variant: 'metric' },
     description:
       'Binary ham/spam NLP classifier comparing NB, Logistic Regression, and Linear SVC with a TF-IDF + FastAPI backend.',
     image: {
@@ -95,7 +89,6 @@ export const PROJECTS: readonly ProjectItem[] = [
   {
     id: 'wispr-flow-study',
     title: 'Wispr Flow — Frontend Study',
-    badge: { label: 'UI study', variant: 'study' },
     description:
       'Frontend recreation exploring typography, responsive layout, and smooth scrolling (no transcription engine).',
     image: {

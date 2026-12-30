@@ -32,9 +32,10 @@
   --palette-terracotta: #ee7944;
   --palette-burnt-orange: #a5460f;
 
-  /* Typography — Space Grotesk headings + Geist UI/body (self-hosted WOFF2) */
+  /* Typography — Space Grotesk headings + Geist UI/body + Newsreader signature (self-hosted WOFF2) */
   --font-heading: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Contemporary developer portfolio type scale (compact, restrained) */
@@ -110,6 +111,8 @@ html[data-theme='day'] {
   --text-primary: #17151c;
   --text-secondary: #231f2d;
   --text-muted: #342f42;
+  --quote-curiosity: #3939a8;
+  --quote-code: #a84b26;
   --icon-celestial: #c85a2b;
   --focus-ring: #2b2bb8;
 
@@ -129,15 +132,6 @@ html[data-theme='day'] {
   --link-color: #2424a8;
   --link-hover: #18187d;
   --accent-warm: #9a3f0c;
-  --badge-live-bg: rgba(22, 128, 72, 0.12);
-  --badge-live-text: #126138;
-  --badge-live-border: rgba(22, 128, 72, 0.28);
-  --badge-neutral-bg: rgba(43, 43, 184, 0.09);
-  --badge-neutral-text: #2424a8;
-  --badge-neutral-border: rgba(43, 43, 184, 0.22);
-  --badge-warm-bg: rgba(165, 70, 15, 0.10);
-  --badge-warm-text: #8c3a0b;
-  --badge-warm-border: rgba(165, 70, 15, 0.24);
   --activity-cell-empty: rgba(23, 21, 28, 0.09);
   --activity-cell-low: rgba(99, 102, 241, 0.28);
   --activity-cell-mid: rgba(51, 51, 204, 0.50);
@@ -236,6 +230,8 @@ html[data-theme='night'] {
   --text-primary: #f6f3fa;
   --text-secondary: #dfdbf0;
   --text-muted: #c6c1e2;
+  --quote-curiosity: #b4b2f4;
+  --quote-code: #f0a07a;
   --icon-celestial: #f0d399;
   --focus-ring: #c2b7f2;
 
@@ -254,15 +250,6 @@ html[data-theme='night'] {
   --link-color: #c2b7f2;
   --link-hover: #e1dcfa;
   --accent-warm: #f29a6e;
-  --badge-live-bg: rgba(52, 211, 153, 0.14);
-  --badge-live-text: #86efac;
-  --badge-live-border: rgba(52, 211, 153, 0.30);
-  --badge-neutral-bg: rgba(193, 204, 245, 0.12);
-  --badge-neutral-text: #d6d0f7;
-  --badge-neutral-border: rgba(193, 204, 245, 0.24);
-  --badge-warm-bg: rgba(238, 121, 68, 0.14);
-  --badge-warm-text: #f7b38f;
-  --badge-warm-border: rgba(238, 121, 68, 0.28);
   --activity-cell-empty: rgba(193, 204, 245, 0.10);
   --activity-cell-low: rgba(164, 151, 216, 0.32);
   --activity-cell-mid: rgba(164, 151, 216, 0.56);

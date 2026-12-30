@@ -14,10 +14,9 @@ export interface NavigationDockOptions {
 
 /**
  * Single responsive translucent navigation dock with:
- * - 5 icon-only portfolio destinations (Home, Projects, Skills, Journal, About)
+ * - Icon-only portfolio destinations linked strictly to real sections
  * - Smooth sliding raised-glass active indicator
- * - Dynamic IntersectionObserver tracking once sections exist
- * - Clear labeling for upcoming (not-yet-built) destinations
+ * - Deterministic rAF-throttled passive scroll-spy tracking across viewports
  * - Integrated Sun/Moon theme toggle bound directly to ThemeController
  */
 export class NavigationDock {
@@ -36,7 +35,8 @@ export class NavigationDock {
   private readonly unsubscribeTheme: () => void;
 
   private resizeObserver: ResizeObserver | null = null;
-  private sectionObserver: IntersectionObserver | null = null;
+  private trackedSections: Array<{ id: string; el: HTMLElement }> = [];
+  private scrollSpyRaf: number | null = null;
   private activeId: string;
   private ignoreObserverUntil = 0;
 
@@ -197,14 +197,10 @@ export class NavigationDock {
   }
 
   /**
-   * Re-checks section presence and attaches IntersectionObserver whenever future
-   * portfolio sections (#home, #projects, #skills, #journal, #about) are added.
+   * Re-checks section presence and syncs scroll-spy tracking in NAV_ITEMS order.
    */
   refreshSections(): void {
-    this.sectionObserver?.disconnect();
-    this.sectionObserver = null;
-
-    const existingSections: HTMLElement[] = [];
+    const sections: Array<{ id: string; el: HTMLElement }> = [];
     for (const item of NAV_ITEMS) {
       const el = document.getElementById(item.id);
       const link = this.itemElements.get(item.id);
@@ -223,33 +219,57 @@ export class NavigationDock {
       }
 
       if (el) {
-        existingSections.push(el);
+        sections.push({ id: item.id, el });
       }
     }
 
-    if (existingSections.length === 0 || typeof IntersectionObserver !== 'function') {
+    this.trackedSections = sections;
+    this.scheduleScrollSpy();
+  }
+
+  private readonly onScrollSpy = (): void => {
+    this.scheduleScrollSpy();
+  };
+
+  private scheduleScrollSpy(): void {
+    if (this.scrollSpyRaf !== null || this.trackedSections.length === 0) {
+      return;
+    }
+    this.scrollSpyRaf = window.requestAnimationFrame(() => {
+      this.scrollSpyRaf = null;
+      this.updateActiveFromScroll();
+    });
+  }
+
+  private updateActiveFromScroll(): void {
+    if (
+      this.trackedSections.length === 0 ||
+      performance.now() < this.ignoreObserverUntil
+    ) {
       return;
     }
 
-    this.sectionObserver = new IntersectionObserver(
-      (entries) => {
-        if (performance.now() < this.ignoreObserverUntil) {
-          return;
-        }
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.target.id) {
-            this.setActive(entry.target.id, false);
-          }
-        }
-      },
-      {
-        rootMargin: '-35% 0px -55% 0px',
-        threshold: 0,
-      },
-    );
+    const scrollY = window.scrollY;
+    const viewportH = window.innerHeight;
+    const docH = document.documentElement.scrollHeight;
 
-    for (const section of existingSections) {
-      this.sectionObserver.observe(section);
+    let nextId: string;
+    if (scrollY <= 32) {
+      nextId = this.trackedSections[0].id;
+    } else if (scrollY + viewportH >= docH - 24) {
+      nextId = this.trackedSections[this.trackedSections.length - 1].id;
+    } else {
+      const probeY = viewportH * 0.34;
+      nextId = this.trackedSections[0].id;
+      for (const section of this.trackedSections) {
+        if (section.el.getBoundingClientRect().top <= probeY) {
+          nextId = section.id;
+        }
+      }
+    }
+
+    if (nextId !== this.activeId) {
+      this.setActive(nextId, false);
     }
   }
 
@@ -351,15 +371,18 @@ export class NavigationDock {
     if (typeof ResizeObserver === 'function') {
       this.resizeObserver = new ResizeObserver(() => {
         this.positionIndicator(false);
+        this.scheduleScrollSpy();
       });
       this.resizeObserver.observe(this.list);
     } else {
       window.addEventListener('resize', this.onWindowResize, { passive: true });
     }
+    window.addEventListener('scroll', this.onScrollSpy, { passive: true });
   }
 
   private readonly onWindowResize = (): void => {
     this.positionIndicator(false);
+    this.scheduleScrollSpy();
   };
 
   private setupSectionObserver(): void {
@@ -368,8 +391,12 @@ export class NavigationDock {
 
   destroy(): void {
     this.unsubscribeTheme();
-    this.sectionObserver?.disconnect();
+    if (this.scrollSpyRaf !== null) {
+      window.cancelAnimationFrame(this.scrollSpyRaf);
+      this.scrollSpyRaf = null;
+    }
     this.resizeObserver?.disconnect();
+    window.removeEventListener('scroll', this.onScrollSpy);
     window.removeEventListener('resize', this.onWindowResize);
     this.nav.remove();
   }

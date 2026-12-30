@@ -34,9 +34,19 @@ function createExternalLink(href: string, label: string, className: string, icon
   return link;
 }
 
-function createHeroSection(): HTMLElement {
+const MUMBAI_TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+function createHeroSection(): { section: HTMLElement; cleanup: () => void } {
   const section = el('section', 'portfolio-section hero');
   section.id = 'home';
+
+  const top = el('div', 'hero__top');
 
   const head = el('div', 'hero__head');
   head.append(
@@ -44,27 +54,67 @@ function createHeroSection(): HTMLElement {
     el('p', 'hero__subtitle', PROFILE.subtitle),
   );
 
-  // Exact lowercase About Me line — no quotes, no extra biography
-  const about = el('p', 'hero__about', PROFILE.aboutLine);
+  // Unboxed editorial serif timepiece matching the signature aesthetic (no pill, dot, or IST)
+  const clock = el('time', 'hero__clock');
+  clock.setAttribute('aria-label', 'Local time in Mumbai, India');
+  const hhmmEl = el('span', 'hero__clock-main');
+  const sepEl = el('span', 'hero__clock-sep', ':');
+  sepEl.setAttribute('aria-hidden', 'true');
+  const ssEl = el('span', 'hero__clock-sec');
+  clock.append(hhmmEl, sepEl, ssEl);
 
-  const actions = el('div', 'hero__actions');
-  const viewProjects = el('a', 'social-pill social-pill--primary', 'View projects');
-  viewProjects.href = '#projects';
-  actions.append(viewProjects);
+  const updateClock = (): void => {
+    const formatted = MUMBAI_TIME_FORMATTER.format(new Date());
+    const [hh, mm, ss] = formatted.split(':');
+    hhmmEl.textContent = `${hh}:${mm}`;
+    ssEl.textContent = ss ?? '00';
+    clock.dateTime = formatted;
+  };
+  updateClock();
 
-  for (const social of PROFILE.socials) {
-    actions.append(
-      createExternalLink(
-        social.href,
-        social.label,
-        'social-pill',
-        renderSocialIcon(social.icon, 15),
-      ),
-    );
-  }
+  let timerId: number | null = null;
+  const startTimer = (): void => {
+    if (timerId !== null || document.hidden) return;
+    timerId = window.setInterval(updateClock, 1000);
+  };
+  const stopTimer = (): void => {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  };
+  const onVisibilityChange = (): void => {
+    if (document.hidden) {
+      stopTimer();
+    } else {
+      updateClock();
+      startTimer();
+    }
+  };
+  startTimer();
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
-  section.append(head, about, actions);
-  return section;
+  top.append(head, clock);
+
+  // Exact lowercase About Me signature — selective italic highlights, no quotes or extra text
+  const about = el('p', 'hero__about');
+  about.append(document.createTextNode('somewhere between '));
+
+  const secondLine = el('span', 'hero__about-line');
+  const curiosity = el('em', 'hero__about-curiosity', 'curiosity');
+  const code = el('em', 'hero__about-code', 'code');
+  secondLine.append(curiosity, document.createTextNode(' and '), code);
+  about.append(secondLine);
+
+  section.append(top, about);
+
+  return {
+    section,
+    cleanup: () => {
+      stopTimer();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    },
+  };
 }
 
 function createProjectMedia(project: ProjectItem, isLcpCandidate: boolean): HTMLElement {
@@ -98,13 +148,10 @@ function createProjectsSection(): HTMLElement {
     row.append(createProjectMedia(project, idx === 0));
 
     const body = el('div', 'project-row__body');
-    const titleRow = el('div', 'project-row__title-row');
-    titleRow.append(
+    body.append(
       el('h3', 'type-item', project.title),
-      el('span', `status-badge status-badge--${project.badge.variant}`, project.badge.label),
+      el('p', 'project-row__desc', project.description),
     );
-
-    body.append(titleRow, el('p', 'project-row__desc', project.description));
 
     const footer = el('div', 'project-row__footer');
     const techList = el('ul', 'project-row__tech');
@@ -393,10 +440,51 @@ function createContactSection(): HTMLElement {
       ),
     );
   }
-  const emailLink = el('a', 'social-pill');
-  emailLink.href = `mailto:${PROFILE.email}`;
-  emailLink.innerHTML = `${renderSocialIcon('mail', 15)}<span>Email</span>`;
-  row.append(emailLink);
+  const emailPill = el('div', 'email-pill');
+  emailPill.innerHTML = renderSocialIcon('mail', 15);
+
+  const emailAddress = el('span', 'email-pill__address', PROFILE.email);
+
+  const copyBtn = el('button', 'email-pill__copy');
+  copyBtn.type = 'button';
+  copyBtn.setAttribute('aria-label', 'Copy email address');
+  copyBtn.innerHTML = renderSocialIcon('copy', 14);
+
+  let copyTimer: number | null = null;
+  copyBtn.addEventListener('click', () => {
+    const markCopied = (): void => {
+      copyBtn.dataset.copied = 'true';
+      copyBtn.setAttribute('aria-label', 'Copied email address');
+      copyBtn.innerHTML = renderSocialIcon('check', 14);
+      if (copyTimer !== null) {
+        window.clearTimeout(copyTimer);
+      }
+      copyTimer = window.setTimeout(() => {
+        delete copyBtn.dataset.copied;
+        copyBtn.setAttribute('aria-label', 'Copy email address');
+        copyBtn.innerHTML = renderSocialIcon('copy', 14);
+        copyTimer = null;
+      }, 1800);
+    };
+
+    const selectFallback = (): void => {
+      const range = document.createRange();
+      range.selectNodeContents(emailAddress);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      markCopied();
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(PROFILE.email).then(markCopied, selectFallback);
+    } else {
+      selectFallback();
+    }
+  });
+
+  emailPill.append(emailAddress, copyBtn);
+  row.append(emailPill);
 
   contactSection.append(headingRow, row);
   return contactSection;
@@ -411,7 +499,7 @@ export function renderPortfolioInterior(mountEl: HTMLElement): () => void {
   const sheet = el('article', 'portfolio-sheet');
   sheet.setAttribute('aria-label', 'Kritika Venigalla portfolio');
 
-  const hero = createHeroSection();
+  const { section: hero, cleanup: cleanupHero } = createHeroSection();
   const projects = createProjectsSection();
   const experience = createTimelineSection('experience', 'Experience', EXPERIENCE);
   const hackathons = createTimelineSection('hackathon', 'Hackathon', HACKATHONS);
@@ -431,6 +519,7 @@ export function renderPortfolioInterior(mountEl: HTMLElement): () => void {
   mountEl.replaceChildren(sheet);
 
   return () => {
+    cleanupHero();
     sheet.remove();
   };
 }
