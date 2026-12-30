@@ -460,6 +460,41 @@
   display: block;
 }
 
+.gh-header-link {
+  min-height: 0;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-rect {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gh-rect:hover {
+    stroke: var(--text-primary);
+    stroke-width: 1.25;
+  }
+}
+
+.gh-rect--selected {
+  stroke: var(--link-color);
+  stroke-width: 1.6;
+}
+
+.gh-status {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  min-height: 1.2em;
+}
+
+.gh-status--active {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
 .gh-cell {
   width: 10px;
   height: 10px;
@@ -503,32 +538,13 @@
   color: var(--text-muted);
 }
 
-/* 7. Contact & Footer */
+/* 7. Contact */
 .contact-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-}
-
-.portfolio-footer {
-  margin-top: var(--section-gap);
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--sheet-card-border);
-  background-color: var(--sheet-card-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-@media (min-width: 640px) {
-  .portfolio-footer {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

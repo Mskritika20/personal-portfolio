@@ -220,15 +220,26 @@ function createSkillsSection(): HTMLElement {
   return section;
 }
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function createGithubSection(): HTMLElement {
   const section = el('section', 'portfolio-section');
   section.id = 'github';
 
   const headingRow = el('div', 'section-heading-row');
-  headingRow.append(
-    el('h2', 'type-section', 'GitHub activity'),
-    el('span', 'type-meta', `${githubData.totalContributions} contributions in the last year`),
+  const summaryLink = createExternalLink(
+    githubData.profileUrl,
+    `${githubData.totalContributions} contributions in the last year`,
+    'editorial-link gh-header-link',
   );
+  summaryLink.innerHTML = `<span>${githubData.totalContributions} contributions in the last year</span>${renderSocialIcon('arrow-up-right', 12)}`;
+  headingRow.append(el('h2', 'type-section', 'GitHub activity'), summaryLink);
 
   const card = el('div', 'gh-card');
   const wrap = el('div', 'gh-calendar-wrap');
@@ -267,8 +278,9 @@ function createGithubSection(): HTMLElement {
               : day.level === 4
                 ? 'var(--activity-cell-max)'
                 : 'var(--activity-cell-empty)';
+      const safeLabel = escapeHtmlAttr(day.label);
       rects.push(
-        `<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="${fill}"><title>${day.date} (activity level ${day.level})</title></rect>`,
+        `<rect class="gh-rect" x="${x}" y="${y}" width="10" height="10" rx="2" fill="${fill}" data-date="${day.date}" data-label="${safeLabel}"><title>${safeLabel}</title></rect>`,
       );
     });
   });
@@ -280,12 +292,9 @@ function createGithubSection(): HTMLElement {
   wrap.append(inner);
 
   const legend = el('div', 'gh-legend');
-  const profileLink = createExternalLink(
-    githubData.profileUrl,
-    `@${githubData.username}`,
-    'editorial-link',
-  );
-  profileLink.innerHTML = `${renderSocialIcon('github', 13)}<span>@${githubData.username}</span>${renderSocialIcon('arrow-up-right', 12)}`;
+  const defaultStatusText = 'Click or hover a day';
+  const statusEl = el('span', 'gh-status', defaultStatusText);
+  statusEl.setAttribute('aria-live', 'polite');
 
   const scale = el('div', 'gh-legend__scale');
   scale.setAttribute('aria-hidden', 'true');
@@ -297,7 +306,52 @@ function createGithubSection(): HTMLElement {
   }
   scale.append(el('span', undefined, 'More'));
 
-  legend.append(profileLink, scale);
+  // Three delegated listeners on the SVG handle hover + click/tap pinning across all 368 cells
+  const svg = gridWrap.querySelector('svg');
+  let selectedRect: SVGRectElement | null = null;
+  let hoveredLabel: string | null = null;
+
+  const setStatus = (text: string | null): void => {
+    if (text) {
+      statusEl.textContent = text;
+      statusEl.classList.add('gh-status--active');
+    } else {
+      statusEl.textContent = defaultStatusText;
+      statusEl.classList.remove('gh-status--active');
+    }
+  };
+
+  if (svg) {
+    svg.addEventListener('pointerover', (event) => {
+      const target = (event.target as Element | null)?.closest<SVGRectElement>('.gh-rect');
+      if (!target) return;
+      hoveredLabel = target.dataset.label ?? null;
+      setStatus(hoveredLabel);
+    });
+
+    svg.addEventListener('pointerleave', () => {
+      hoveredLabel = null;
+      setStatus(selectedRect?.dataset.label ?? null);
+    });
+
+    svg.addEventListener('click', (event) => {
+      const target = (event.target as Element | null)?.closest<SVGRectElement>('.gh-rect');
+      if (!target) return;
+
+      if (selectedRect === target) {
+        selectedRect.classList.remove('gh-rect--selected');
+        selectedRect = null;
+        setStatus(hoveredLabel);
+      } else {
+        selectedRect?.classList.remove('gh-rect--selected');
+        selectedRect = target;
+        selectedRect.classList.add('gh-rect--selected');
+        setStatus(selectedRect.dataset.label ?? null);
+      }
+    });
+  }
+
+  legend.append(statusEl, scale);
   card.append(wrap, legend);
   section.append(headingRow, card);
 
@@ -321,7 +375,7 @@ function createGithubSection(): HTMLElement {
   return section;
 }
 
-function createContactAndFooter(): { contactSection: HTMLElement; footer: HTMLElement } {
+function createContactSection(): HTMLElement {
   const contactSection = el('section', 'portfolio-section');
   contactSection.id = 'contact';
 
@@ -345,20 +399,13 @@ function createContactAndFooter(): { contactSection: HTMLElement; footer: HTMLEl
   row.append(emailLink);
 
   contactSection.append(headingRow, row);
-
-  const footer = el('footer', 'portfolio-footer');
-  footer.append(
-    el('span', 'type-meta', 'Kritika Venigalla · Mumbai, India'),
-    el('span', 'type-meta', `GitHub activity updated ${githubData.fetchedAt}`),
-  );
-
-  return { contactSection, footer };
+  return contactSection;
 }
 
 /**
  * Renders the compact portfolio interior with 3 featured projects, exact About line,
- * verified iLoopWorld internship, Smart India Hackathon win, skills, real GitHub
- * contribution graph, and contact links.
+ * verified iLoopWorld internship, Smart India Hackathon win, skills, interactive
+ * GitHub contribution graph, and contact links.
  */
 export function renderPortfolioInterior(mountEl: HTMLElement): () => void {
   const sheet = el('article', 'portfolio-sheet');
@@ -370,7 +417,7 @@ export function renderPortfolioInterior(mountEl: HTMLElement): () => void {
   const hackathons = createTimelineSection('hackathon', 'Hackathon', HACKATHONS);
   const skills = createSkillsSection();
   const github = createGithubSection();
-  const { contactSection, footer } = createContactAndFooter();
+  const contactSection = createContactSection();
 
   sheet.append(
     hero,
@@ -380,7 +427,6 @@ export function renderPortfolioInterior(mountEl: HTMLElement): () => void {
     skills,
     github,
     contactSection,
-    footer,
   );
   mountEl.replaceChildren(sheet);
 

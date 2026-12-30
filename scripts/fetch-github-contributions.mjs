@@ -18,11 +18,37 @@ async function main() {
   const totalMatch = html.match(/(\d[\d,]*)\s+contributions?\s+in\s+the\s+last\s+year/i);
   const totalContributions = totalMatch ? Number(totalMatch[1].replace(/,/g, '')) : 0;
 
-  const dayRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g;
+  // Parse tooltip text keyed by day cell id (e.g. "contribution-day-component-0-49" => "3 contributions on December 6th.")
+  const tooltipMap = new Map();
+  const tooltipRegex = /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/g;
+  let tipMatch;
+  while ((tipMatch = tooltipRegex.exec(html)) !== null) {
+    const id = tipMatch[1].trim();
+    const label = tipMatch[2].replace(/\s+/g, ' ').trim();
+    if (id && label) {
+      tooltipMap.set(id, label);
+    }
+  }
+
+  // Parse each day <td> in an attribute-order-independent way
+  const tdRegex = /<td\b[^>]*\bclass="[^"]*ContributionCalendar-day[^"]*"[^>]*>/g;
   const days = [];
-  let match;
-  while ((match = dayRegex.exec(html)) !== null) {
-    days.push({ date: match[1], level: Number(match[2]) });
+  let tdMatch;
+  while ((tdMatch = tdRegex.exec(html)) !== null) {
+    const tag = tdMatch[0];
+    const dateMatch = tag.match(/\bdata-date="(\d{4}-\d{2}-\d{2})"/);
+    const levelMatch = tag.match(/\bdata-level="(\d)"/);
+    const idMatch = tag.match(/\bid="([^"]+)"/);
+    if (!dateMatch || !levelMatch) continue;
+
+    const date = dateMatch[1];
+    const level = Number(levelMatch[1]);
+    const rawLabel = idMatch ? tooltipMap.get(idMatch[1]) : undefined;
+    const label = rawLabel ?? `No contributions on ${date}.`;
+    const countMatch = /^(\d[\d,]*)\s+contributions?/i.exec(label);
+    const count = countMatch ? Number(countMatch[1].replace(/,/g, '')) : 0;
+
+    days.push({ date, level, count, label });
   }
 
   // Sort chronologically in case DOM table order is row-major (Sun..Sat across weeks)
